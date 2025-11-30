@@ -1,20 +1,24 @@
-import { type User, type InsertUser } from "@shared/schema";
+import { type User, type InsertUser, type Scenario, type InsertScenario } from "@shared/schema";
 import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  
+  getScenarios(): Promise<Scenario[]>;
+  getScenario(id: string): Promise<Scenario | undefined>;
+  createScenario(scenario: InsertScenario): Promise<Scenario>;
+  deleteScenario(id: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
   private users: Map<string, User>;
+  private scenarios: Map<string, Scenario>;
 
   constructor() {
     this.users = new Map();
+    this.scenarios = new Map();
   }
 
   async getUser(id: string): Promise<User | undefined> {
@@ -32,6 +36,31 @@ export class MemStorage implements IStorage {
     const user: User = { ...insertUser, id };
     this.users.set(id, user);
     return user;
+  }
+
+  async getScenarios(): Promise<Scenario[]> {
+    return Array.from(this.scenarios.values()).sort((a, b) => {
+      const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return dateB - dateA;
+    });
+  }
+
+  async getScenario(id: string): Promise<Scenario | undefined> {
+    return this.scenarios.get(id);
+  }
+
+  async createScenario(insertScenario: InsertScenario): Promise<Scenario> {
+    const scenario: Scenario = {
+      ...insertScenario,
+      createdAt: new Date(),
+    };
+    this.scenarios.set(scenario.id, scenario);
+    return scenario;
+  }
+
+  async deleteScenario(id: string): Promise<boolean> {
+    return this.scenarios.delete(id);
   }
 }
 
