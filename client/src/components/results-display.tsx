@@ -15,12 +15,12 @@ import {
 import type { CVPResults, CVPInput, Recommendation } from "@shared/schema";
 import { formatCurrency, formatNumber, formatPercent } from "@/lib/cvp-calculations";
 import { generateCVPReport } from "@/lib/pdf-export";
+import { useAnalytics } from "@/hooks/useAnalytics";
 
 interface ResultsDisplayProps {
   results: CVPResults;
   inputs?: CVPInput;
   recommendations?: Recommendation[];
-  onExport?: () => void;
 }
 
 interface MetricCardProps {
@@ -78,6 +78,7 @@ function MetricCard({ title, value, subtitle, status, icon: Icon, testId }: Metr
 }
 
 export function ResultsDisplay({ results, inputs, recommendations = [] }: ResultsDisplayProps) {
+  const { trackEvent } = useAnalytics();
   const {
     contributionMargin,
     contributionMarginPercent,
@@ -102,6 +103,10 @@ export function ResultsDisplay({ results, inputs, recommendations = [] }: Result
       inputs,
       results,
       recommendations,
+    });
+    trackEvent('pdf_export', {
+      profit: results.currentProfit,
+      isProfitable: results.currentProfit >= 0,
     });
   };
 

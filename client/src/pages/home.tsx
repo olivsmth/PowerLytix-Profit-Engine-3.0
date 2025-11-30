@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
+import { useAnalytics } from "@/hooks/useAnalytics";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { 
@@ -59,6 +60,7 @@ function scenarioToSavedScenario(scenario: Scenario): SavedScenario {
 export default function Home() {
   const { toast } = useToast();
   const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth();
+  const { trackEvent } = useAnalytics();
   const [activeTab, setActiveTab] = useState("calculator");
   const [showWelcome, setShowWelcome] = useState(true);
   const [inputs, setInputs] = useState<CVPInput>({
@@ -109,6 +111,10 @@ export default function Home() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/scenarios"] });
+      trackEvent('scenario_saved', {
+        profit: results.currentProfit,
+        breakEvenUnits: results.breakEvenUnits,
+      });
       toast({
         title: "Analysis saved",
         description: "Your CVP analysis has been saved successfully.",
@@ -147,6 +153,24 @@ export default function Home() {
   const recommendations = generateRecommendations(inputs, results);
 
   const hasValidInputs = inputs.sellingPrice > 0 && inputs.currentVolume > 0;
+
+  const lastTrackedInputs = useRef<string>("");
+  
+  useEffect(() => {
+    if (hasValidInputs) {
+      const inputKey = `${inputs.sellingPrice}-${inputs.variableCost}-${inputs.fixedCosts}-${inputs.currentVolume}`;
+      if (inputKey !== lastTrackedInputs.current) {
+        lastTrackedInputs.current = inputKey;
+        trackEvent('calculation', {
+          sellingPrice: inputs.sellingPrice,
+          variableCost: inputs.variableCost,
+          fixedCosts: inputs.fixedCosts,
+          currentVolume: inputs.currentVolume,
+          profit: results.currentProfit,
+        });
+      }
+    }
+  }, [hasValidInputs, inputs, results.currentProfit, trackEvent]);
 
   const handleSaveScenario = () => {
     if (!hasValidInputs) {
@@ -278,6 +302,7 @@ export default function Home() {
                 onClick={() => {
                   setInputs(SAMPLE_DATA);
                   dismissWelcome();
+                  trackEvent('sample_data_loaded');
                 }}
                 data-testid="button-try-sample"
               >
@@ -289,6 +314,7 @@ export default function Home() {
                 onClick={() => {
                   setActiveTab("tutorial");
                   dismissWelcome();
+                  trackEvent('tutorial_viewed');
                 }}
                 data-testid="button-learn-more"
               >

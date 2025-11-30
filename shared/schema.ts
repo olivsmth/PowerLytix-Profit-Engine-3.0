@@ -92,3 +92,25 @@ export interface ScenarioComparison {
   results: CVPResults;
   color: string;
 }
+
+export const analyticsEvents = pgTable("analytics_events", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  userId: varchar("user_id").references(() => users.id),
+  eventType: varchar("event_type", { length: 50 }).notNull(),
+  eventData: jsonb("event_data"),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [index("IDX_analytics_event_type").on(table.eventType)]);
+
+export const insertAnalyticsEventSchema = createInsertSchema(analyticsEvents).omit({
+  createdAt: true,
+});
+
+export type InsertAnalyticsEvent = z.infer<typeof insertAnalyticsEventSchema>;
+export type AnalyticsEvent = typeof analyticsEvents.$inferSelect;
+
+export interface AnalyticsSummary {
+  totalCalculations: number;
+  totalScenariosSaved: number;
+  totalPdfExports: number;
+  recentEvents: AnalyticsEvent[];
+}

@@ -1,6 +1,6 @@
-import { type User, type UpsertUser, type Scenario, type InsertScenario, users, scenarios } from "@shared/schema";
+import { type User, type UpsertUser, type Scenario, type InsertScenario, type AnalyticsEvent, type InsertAnalyticsEvent, type AnalyticsSummary, users, scenarios, analyticsEvents } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, sql, count } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -10,6 +10,9 @@ export interface IStorage {
   getScenario(id: string): Promise<Scenario | undefined>;
   createScenario(scenario: InsertScenario): Promise<Scenario>;
   deleteScenario(id: string): Promise<boolean>;
+  
+  trackEvent(event: InsertAnalyticsEvent): Promise<AnalyticsEvent>;
+  getAnalyticsSummary(userId?: string): Promise<AnalyticsSummary>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -56,6 +59,45 @@ export class DatabaseStorage implements IStorage {
   async deleteScenario(id: string): Promise<boolean> {
     const result = await db.delete(scenarios).where(eq(scenarios.id, id)).returning();
     return result.length > 0;
+  }
+
+  async trackEvent(event: InsertAnalyticsEvent): Promise<AnalyticsEvent> {
+    const [analyticsEvent] = await db
+      .insert(analyticsEvents)
+      .values(event)
+      .returning();
+    return analyticsEvent;
+  }
+
+  async getAnalyticsSummary(userId?: string): Promise<AnalyticsSummary> {
+    const baseQuery = userId 
+      ? db.select({ eventType: analyticsEvents.eventType, count: count() })
+          .from(analyticsEvents)
+          .where(eq(analyticsEvents.userId, userId))
+          .groupBy(analyticsEvents.eventType)
+      : db.select({ eventType: analyticsEvents.eventType, count: count() })
+          .from(analyticsEvents)
+          .groupBy(analyticsEvents.eventType);
+    
+    const counts = await baseQuery;
+    
+    const recentEventsQuery = userId
+      ? db.select().from(analyticsEvents).where(eq(analyticsEvents.userId, userId)).orderBy(desc(analyticsEvents.createdAt)).limit(10)
+      : db.select().from(analyticsEvents).orderBy(desc(analyticsEvents.createdAt)).limit(10);
+    
+    const recentEvents = await recentEventsQuery;
+    
+    const getCount = (type: string) => {
+      const found = counts.find(c => c.eventType === type);
+      return found ? Number(found.count) : 0;
+    };
+
+    return {
+      totalCalculations: getCount('calculation'),
+      totalScenariosSaved: getCount('scenario_saved'),
+      totalPdfExports: getCount('pdf_export'),
+      recentEvents,
+    };
   }
 }
 

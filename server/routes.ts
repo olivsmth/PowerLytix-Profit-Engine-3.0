@@ -2,8 +2,9 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertScenarioSchema } from "@shared/schema";
+import { insertScenarioSchema, insertAnalyticsEventSchema } from "@shared/schema";
 import { z } from "zod";
+import { randomUUID } from "crypto";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -81,6 +82,40 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error deleting scenario:", error);
       res.status(500).json({ error: "Failed to delete scenario" });
+    }
+  });
+
+  app.post("/api/analytics/track", async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || null;
+      const { eventType, eventData } = req.body;
+      
+      if (!eventType) {
+        return res.status(400).json({ error: "eventType is required" });
+      }
+      
+      const event = await storage.trackEvent({
+        id: randomUUID(),
+        userId,
+        eventType,
+        eventData: eventData || null,
+      });
+      
+      res.status(201).json(event);
+    } catch (error) {
+      console.error("Error tracking event:", error);
+      res.status(500).json({ error: "Failed to track event" });
+    }
+  });
+
+  app.get("/api/analytics/summary", async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      const summary = await storage.getAnalyticsSummary(userId);
+      res.json(summary);
+    } catch (error) {
+      console.error("Error fetching analytics:", error);
+      res.status(500).json({ error: "Failed to fetch analytics" });
     }
   });
 
