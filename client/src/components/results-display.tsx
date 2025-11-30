@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { 
   TrendingUp, 
   TrendingDown, 
@@ -8,13 +9,18 @@ import {
   Shield,
   AlertTriangle,
   CheckCircle2,
-  XCircle
+  XCircle,
+  FileDown
 } from "lucide-react";
-import type { CVPResults } from "@shared/schema";
+import type { CVPResults, CVPInput, Recommendation } from "@shared/schema";
 import { formatCurrency, formatNumber, formatPercent } from "@/lib/cvp-calculations";
+import { generateCVPReport } from "@/lib/pdf-export";
 
 interface ResultsDisplayProps {
   results: CVPResults;
+  inputs?: CVPInput;
+  recommendations?: Recommendation[];
+  onExport?: () => void;
 }
 
 interface MetricCardProps {
@@ -71,7 +77,7 @@ function MetricCard({ title, value, subtitle, status, icon: Icon, testId }: Metr
   );
 }
 
-export function ResultsDisplay({ results }: ResultsDisplayProps) {
+export function ResultsDisplay({ results, inputs, recommendations = [] }: ResultsDisplayProps) {
   const {
     contributionMargin,
     contributionMarginPercent,
@@ -88,27 +94,51 @@ export function ResultsDisplay({ results }: ResultsDisplayProps) {
   const safetyStatus = safetyMargin >= 25 ? "profit" : safetyMargin >= 10 ? "warning" : "loss";
   const profitMarginStatus = profitMargin >= 15 ? "profit" : profitMargin >= 5 ? "warning" : profitMargin >= 0 ? "neutral" : "loss";
 
+  const hasValidData = inputs && inputs.sellingPrice > 0 && inputs.currentVolume > 0;
+
+  const handleExportPDF = () => {
+    if (!inputs) return;
+    generateCVPReport({
+      inputs,
+      results,
+      recommendations,
+    });
+  };
+
   return (
     <Card>
       <CardHeader className="pb-4">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <CardTitle className="text-lg">Analysis Results</CardTitle>
-          <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium ${
-            isProfitable 
-              ? "bg-[hsl(var(--profit-bg))] text-[hsl(var(--profit))]" 
-              : "bg-[hsl(var(--loss-bg))] text-[hsl(var(--loss))]"
-          }`}>
-            {isProfitable ? (
-              <>
-                <CheckCircle2 className="h-4 w-4" />
-                Profitable
-              </>
-            ) : (
-              <>
-                <XCircle className="h-4 w-4" />
-                Operating at Loss
-              </>
+          <div className="flex items-center gap-2">
+            {hasValidData && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleExportPDF}
+                data-testid="button-export-pdf"
+              >
+                <FileDown className="h-4 w-4 mr-1" />
+                Export PDF
+              </Button>
             )}
+            <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium ${
+              isProfitable 
+                ? "bg-[hsl(var(--profit-bg))] text-[hsl(var(--profit))]" 
+                : "bg-[hsl(var(--loss-bg))] text-[hsl(var(--loss))]"
+            }`}>
+              {isProfitable ? (
+                <>
+                  <CheckCircle2 className="h-4 w-4" />
+                  Profitable
+                </>
+              ) : (
+                <>
+                  <XCircle className="h-4 w-4" />
+                  Operating at Loss
+                </>
+              )}
+            </div>
           </div>
         </div>
       </CardHeader>

@@ -337,7 +337,7 @@ export default function Home() {
                 <RecommendationsPanel recommendations={recommendations} />
               </div>
               <div className="space-y-6">
-                <ResultsDisplay results={results} />
+                <ResultsDisplay results={results} inputs={inputs} recommendations={recommendations} />
                 {hasValidInputs && (
                   <BreakEvenChart inputs={inputs} results={results} />
                 )}
