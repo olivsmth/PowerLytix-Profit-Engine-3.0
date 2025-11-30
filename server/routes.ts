@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertScenarioSchema } from "@shared/schema";
 import { z } from "zod";
 
@@ -8,9 +9,26 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  app.get("/api/scenarios", async (req, res) => {
+  await setupAuth(app);
+
+  app.get('/api/auth/user', async (req: any, res) => {
     try {
-      const scenarios = await storage.getScenarios();
+      if (!req.isAuthenticated() || !req.user?.claims?.sub) {
+        return res.json(null);
+      }
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.json(null);
+    }
+  });
+
+  app.get("/api/scenarios", async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      const scenarios = await storage.getScenarios(userId);
       res.json(scenarios);
     } catch (error) {
       console.error("Error fetching scenarios:", error);
@@ -31,9 +49,14 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/scenarios", async (req, res) => {
+  app.post("/api/scenarios", async (req: any, res) => {
     try {
-      const validatedData = insertScenarioSchema.parse(req.body);
+      const userId = req.user?.claims?.sub;
+      const dataWithUser = {
+        ...req.body,
+        userId: userId || null,
+      };
+      const validatedData = insertScenarioSchema.parse(dataWithUser);
       const scenario = await storage.createScenario(validatedData);
       res.status(201).json(scenario);
     } catch (error) {

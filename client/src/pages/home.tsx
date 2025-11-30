@@ -3,15 +3,21 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import { queryClient, apiRequest } from "@/lib/queryClient";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { 
   Calculator, 
   GitCompare, 
   Save, 
   BookOpen,
   BarChart3,
-  X
+  X,
+  LogIn,
+  LogOut,
+  User
 } from "lucide-react";
 import type { CVPInput, ScenarioComparison, Scenario } from "@shared/schema";
 import { calculateCVP, generateRecommendations, SAMPLE_DATA } from "@/lib/cvp-calculations";
@@ -52,6 +58,7 @@ function scenarioToSavedScenario(scenario: Scenario): SavedScenario {
 
 export default function Home() {
   const { toast } = useToast();
+  const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth();
   const [activeTab, setActiveTab] = useState("calculator");
   const [showWelcome, setShowWelcome] = useState(true);
   const [inputs, setInputs] = useState<CVPInput>({
@@ -182,6 +189,16 @@ export default function Home() {
     color: s.color,
   }));
 
+  const getUserInitials = () => {
+    if (user?.firstName && user?.lastName) {
+      return `${user.firstName[0]}${user.lastName[0]}`.toUpperCase();
+    }
+    if (user?.email) {
+      return user.email[0].toUpperCase();
+    }
+    return "U";
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -195,8 +212,45 @@ export default function Home() {
               <p className="text-xs text-muted-foreground leading-none">Profit Engine</p>
             </div>
           </div>
-          <div className="text-sm text-muted-foreground hidden sm:block" data-testid="text-tagline">
-            CVP Analysis Made Simple
+          
+          <div className="flex items-center gap-2">
+            <div className="text-sm text-muted-foreground hidden md:block mr-2" data-testid="text-tagline">
+              CVP Analysis Made Simple
+            </div>
+            
+            <ThemeToggle />
+            
+            {isAuthLoading ? (
+              <Skeleton className="h-9 w-20" />
+            ) : isAuthenticated && user ? (
+              <div className="flex items-center gap-2">
+                <Avatar className="h-8 w-8" data-testid="avatar-user">
+                  <AvatarImage src={user.profileImageUrl || undefined} alt={user.firstName || "User"} />
+                  <AvatarFallback>{getUserInitials()}</AvatarFallback>
+                </Avatar>
+                <span className="text-sm font-medium hidden sm:inline" data-testid="text-username">
+                  {user.firstName || user.email?.split("@")[0] || "User"}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => window.location.href = "/api/logout"}
+                  data-testid="button-logout"
+                >
+                  <LogOut className="h-4 w-4 mr-1" />
+                  <span className="hidden sm:inline">Sign Out</span>
+                </Button>
+              </div>
+            ) : (
+              <Button
+                size="sm"
+                onClick={() => window.location.href = "/api/login"}
+                data-testid="button-login"
+              >
+                <LogIn className="h-4 w-4 mr-1" />
+                Sign In
+              </Button>
+            )}
           </div>
         </div>
       </header>
@@ -216,6 +270,7 @@ export default function Home() {
             <p className="text-sm text-muted-foreground mb-4">
               The smart CVP calculator that helps small business owners understand their profitability. 
               Enter your numbers, get instant insights, and test different strategies.
+              {!isAuthenticated && " Sign in to save your analyses to the cloud."}
             </p>
             <div className="flex items-center gap-3 flex-wrap">
               <Button
@@ -240,6 +295,17 @@ export default function Home() {
                 <BookOpen className="h-4 w-4 mr-1.5" />
                 Learn CVP Basics
               </Button>
+              {!isAuthenticated && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => window.location.href = "/api/login"}
+                  data-testid="button-welcome-login"
+                >
+                  <User className="h-4 w-4 mr-1.5" />
+                  Sign In to Save
+                </Button>
+              )}
             </div>
           </div>
         )}
@@ -341,7 +407,9 @@ export default function Home() {
         <div className="container max-w-6xl mx-auto px-4 py-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
             <p data-testid="text-footer-brand">PowerLytix Profit Engine - CVP Analysis for Small Business</p>
-            <p data-testid="text-footer-privacy">Your data is stored securely</p>
+            <p data-testid="text-footer-privacy">
+              {isAuthenticated ? "Your data syncs across devices" : "Sign in to sync across devices"}
+            </p>
           </div>
         </div>
       </footer>

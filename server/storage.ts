@@ -1,14 +1,12 @@
-import { type User, type InsertUser, type Scenario, type InsertScenario, users, scenarios } from "@shared/schema";
+import { type User, type UpsertUser, type Scenario, type InsertScenario, users, scenarios } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
-import { randomUUID } from "crypto";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  upsertUser(user: UpsertUser): Promise<User>;
   
-  getScenarios(): Promise<Scenario[]>;
+  getScenarios(userId?: string): Promise<Scenario[]>;
   getScenario(id: string): Promise<Scenario | undefined>;
   createScenario(scenario: InsertScenario): Promise<Scenario>;
   deleteScenario(id: string): Promise<boolean>;
@@ -20,21 +18,25 @@ export class DatabaseStorage implements IStorage {
     return user || undefined;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.username, username));
-    return user || undefined;
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
+  async upsertUser(userData: UpsertUser): Promise<User> {
     const [user] = await db
       .insert(users)
-      .values({ ...insertUser, id })
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
       .returning();
     return user;
   }
 
-  async getScenarios(): Promise<Scenario[]> {
+  async getScenarios(userId?: string): Promise<Scenario[]> {
+    if (userId) {
+      return db.select().from(scenarios).where(eq(scenarios.userId, userId)).orderBy(desc(scenarios.createdAt));
+    }
     return db.select().from(scenarios).orderBy(desc(scenarios.createdAt));
   }
 
