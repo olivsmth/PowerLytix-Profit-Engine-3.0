@@ -1,4 +1,6 @@
-import { type User, type InsertUser, type Scenario, type InsertScenario } from "@shared/schema";
+import { type User, type InsertUser, type Scenario, type InsertScenario, users, scenarios } from "@shared/schema";
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -12,56 +14,47 @@ export interface IStorage {
   deleteScenario(id: string): Promise<boolean>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-  private scenarios: Map<string, Scenario>;
-
-  constructor() {
-    this.users = new Map();
-    this.scenarios = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db
+      .insert(users)
+      .values({ ...insertUser, id })
+      .returning();
     return user;
   }
 
   async getScenarios(): Promise<Scenario[]> {
-    return Array.from(this.scenarios.values()).sort((a, b) => {
-      const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-      const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-      return dateB - dateA;
-    });
+    return db.select().from(scenarios).orderBy(desc(scenarios.createdAt));
   }
 
   async getScenario(id: string): Promise<Scenario | undefined> {
-    return this.scenarios.get(id);
+    const [scenario] = await db.select().from(scenarios).where(eq(scenarios.id, id));
+    return scenario || undefined;
   }
 
   async createScenario(insertScenario: InsertScenario): Promise<Scenario> {
-    const scenario: Scenario = {
-      ...insertScenario,
-      createdAt: new Date(),
-    };
-    this.scenarios.set(scenario.id, scenario);
+    const [scenario] = await db
+      .insert(scenarios)
+      .values(insertScenario)
+      .returning();
     return scenario;
   }
 
   async deleteScenario(id: string): Promise<boolean> {
-    return this.scenarios.delete(id);
+    const result = await db.delete(scenarios).where(eq(scenarios.id, id)).returning();
+    return result.length > 0;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
