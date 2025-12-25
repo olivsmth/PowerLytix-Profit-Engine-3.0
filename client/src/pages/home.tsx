@@ -84,6 +84,9 @@ export default function Home() {
 
   const savedScenarios: SavedScenario[] = (savedScenariosData || []).map(scenarioToSavedScenario);
 
+  const results = calculateCVP(inputs);
+  const recommendations = generateRecommendations(inputs, results);
+
   const createScenarioMutation = useMutation({
     mutationFn: async (scenarioData: {
       name: string;
@@ -148,9 +151,6 @@ export default function Home() {
       });
     },
   });
-
-  const results = calculateCVP(inputs);
-  const recommendations = generateRecommendations(inputs, results);
 
   const hasValidInputs = inputs.sellingPrice > 0 && inputs.currentVolume > 0;
 
@@ -265,16 +265,7 @@ export default function Home() {
                   <span className="hidden sm:inline">Sign Out</span>
                 </Button>
               </div>
-            ) : (
-              <Button
-                size="sm"
-                onClick={() => window.location.href = "/api/login"}
-                data-testid="button-login"
-              >
-                <LogIn className="h-4 w-4 mr-1" />
-                Sign In
-              </Button>
-            )}
+            ) : null}
           </div>
         </div>
       </header>
@@ -294,7 +285,6 @@ export default function Home() {
             <p className="text-sm text-muted-foreground mb-4">
               The smart CVP calculator that helps small business owners understand their profitability. 
               Enter your numbers, get instant insights, and test different strategies.
-              {!isAuthenticated && " Sign in to save your analyses to the cloud."}
             </p>
             <div className="flex items-center gap-3 flex-wrap">
               <Button
@@ -321,17 +311,6 @@ export default function Home() {
                 <BookOpen className="h-4 w-4 mr-1.5" />
                 Learn CVP Basics
               </Button>
-              {!isAuthenticated && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => window.location.href = "/api/login"}
-                  data-testid="button-welcome-login"
-                >
-                  <User className="h-4 w-4 mr-1.5" />
-                  Sign In to Save
-                </Button>
-              )}
             </div>
           </div>
         )}
@@ -433,9 +412,6 @@ export default function Home() {
         <div className="container max-w-6xl mx-auto px-4 py-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
             <p data-testid="text-footer-brand">PowerLytix Profit Engine - CVP Analysis for Small Business</p>
-            <p data-testid="text-footer-privacy">
-              {isAuthenticated ? "Your data syncs across devices" : "Sign in to sync across devices"}
-            </p>
           </div>
         </div>
       </footer>
