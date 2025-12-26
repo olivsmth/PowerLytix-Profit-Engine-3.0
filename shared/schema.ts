@@ -85,12 +85,21 @@ export interface Recommendation {
   icon: string;
 }
 
-export interface ScenarioComparison {
-  id: string;
-  name: string;
-  inputs: CVPInput;
-  results: CVPResults;
-  color: string;
+export const cacInputSchema = z.object({
+  marketingCosts: z.number().min(0, "Marketing costs cannot be negative"),
+  salesCommissions: z.number().min(0, "Sales commissions cannot be negative"),
+  softwareCosts: z.number().min(0, "Software costs cannot be negative"),
+  otherAcquisitionCosts: z.number().min(0, "Other costs cannot be negative"),
+  customersAcquired: z.number().int().positive("Must acquire at least one customer"),
+});
+
+export type CACInput = z.infer<typeof cacInputSchema>;
+
+export interface CACResults {
+  marketingCAC: number;
+  salesCAC: number;
+  totalCAC: number;
+  totalAcquisitionCost: number;
 }
 
 export const analyticsEvents = pgTable("analytics_events", {
