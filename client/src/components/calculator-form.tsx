@@ -51,7 +51,7 @@ function InputField({ label, tooltip, value, onChange, prefix, suffix, testId }:
           type="number"
           step="0.01"
           min="0"
-          value={value || ""}
+          value={value === 0 ? "" : value}
           onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
           className={prefix ? "pl-7" : suffix ? "pr-12" : ""}
           data-testid={testId}

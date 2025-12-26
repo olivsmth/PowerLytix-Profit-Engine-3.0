@@ -49,7 +49,7 @@ export function RPEForm({ inputs, onChange }: RPEFormProps) {
                     <Input
                       type="number"
                       {...field}
-                      value={field.value || ""}
+                      value={field.value === 0 ? "" : field.value}
                       onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
                       data-testid="input-total-revenue"
                     />
@@ -70,7 +70,7 @@ export function RPEForm({ inputs, onChange }: RPEFormProps) {
                     <Input
                       type="number"
                       {...field}
-                      value={field.value === 0 ? "0" : field.value || ""}
+                      value={field.value === 0 ? "" : field.value}
                       onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
                       data-testid="input-fte"
                     />
@@ -89,7 +89,7 @@ export function RPEForm({ inputs, onChange }: RPEFormProps) {
                     <Input
                       type="number"
                       {...field}
-                      value={field.value === 0 ? "0" : field.value || ""}
+                      value={field.value === 0 ? "" : field.value}
                       onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
                       data-testid="input-pte"
                     />
@@ -108,7 +108,7 @@ export function RPEForm({ inputs, onChange }: RPEFormProps) {
                     <Input
                       type="number"
                       {...field}
-                      value={field.value === 0 ? "0" : field.value || ""}
+                      value={field.value === 0 ? "" : field.value}
                       onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
                       data-testid="input-contractors"
                     />
