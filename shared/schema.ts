@@ -110,6 +110,21 @@ export interface CACResults {
   totalAcquisitionCost: number;
 }
 
+export const rpeInputSchema = z.object({
+  totalRevenue: z.number().min(0, "Total revenue cannot be negative"),
+  fullTimeEmployees: z.number().min(0, "FTE count cannot be negative"),
+  partTimeEmployees: z.number().min(0, "PTE count cannot be negative"),
+  contractors: z.number().min(0, "Contractor count cannot be negative"),
+});
+
+export type RPEInput = z.infer<typeof rpeInputSchema>;
+
+export interface RPEResults {
+  totalFTE: number;
+  revenuePerFTE: number;
+  revenuePerEmployee: number;
+}
+
 export const analyticsEvents = pgTable("analytics_events", {
   id: varchar("id", { length: 36 }).primaryKey(),
   userId: varchar("user_id").references(() => users.id),

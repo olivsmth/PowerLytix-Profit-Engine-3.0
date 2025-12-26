@@ -19,14 +19,18 @@ import {
   LogIn,
   LogOut,
   User,
-  Target
+  Target,
+  Users2
 } from "lucide-react";
-import type { CVPInput, ScenarioComparison, Scenario, CACInput } from "@shared/schema";
+import type { CVPInput, ScenarioComparison, Scenario, CACInput, RPEInput } from "@shared/schema";
 import { calculateCVP, generateRecommendations, SAMPLE_DATA } from "@/lib/cvp-calculations";
 import { calculateCAC, CAC_SAMPLE_DATA } from "@/lib/cac-calculations";
+import { calculateRPE, RPE_SAMPLE_DATA } from "@/lib/rpe-calculations";
 import { CalculatorForm } from "@/components/calculator-form";
 import { CACForm } from "@/components/cac-form";
 import { CACResultsDisplay } from "@/components/cac-results";
+import { RPEForm } from "@/components/rpe-form";
+import { RPEResultsDisplay } from "@/components/rpe-results";
 import { ResultsDisplay } from "@/components/results-display";
 import { RecommendationsPanel } from "@/components/recommendations-panel";
 import { BreakEvenChart, ProfitImpactChart } from "@/components/cvp-charts";
@@ -80,6 +84,12 @@ export default function Home() {
     otherAcquisitionCosts: 0,
     customersAcquired: 1,
   });
+  const [rpeInputs, setRpeInputs] = useState<RPEInput>({
+    totalRevenue: 0,
+    fullTimeEmployees: 0,
+    partTimeEmployees: 0,
+    contractors: 0,
+  });
   const [scenarios, setScenarios] = useState<ScenarioComparison[]>([]);
 
   useEffect(() => {
@@ -98,6 +108,7 @@ export default function Home() {
   const results = calculateCVP(inputs);
   const recommendations = generateRecommendations(inputs, results);
   const cacResults = calculateCAC(cacInputs);
+  const rpeResults = calculateRPE(rpeInputs);
 
   const createScenarioMutation = useMutation({
     mutationFn: async (scenarioData: {
@@ -328,14 +339,18 @@ export default function Home() {
         )}
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="w-full grid grid-cols-5 mb-6" data-testid="tabs-navigation">
+          <TabsList className="w-full grid grid-cols-6 mb-6" data-testid="tabs-navigation">
             <TabsTrigger value="calculator" className="gap-1.5" data-testid="tab-calculator">
               <Calculator className="h-4 w-4" />
-              <span className="hidden sm:inline">CVP Calc</span>
+              <span className="hidden sm:inline">CVP</span>
             </TabsTrigger>
             <TabsTrigger value="cac" className="gap-1.5" data-testid="tab-cac">
               <Target className="h-4 w-4" />
-              <span className="hidden sm:inline">CAC Calc</span>
+              <span className="hidden sm:inline">CAC</span>
+            </TabsTrigger>
+            <TabsTrigger value="rpe" className="gap-1.5" data-testid="tab-rpe">
+              <Users2 className="h-4 w-4" />
+              <span className="hidden sm:inline">RPE</span>
             </TabsTrigger>
             <TabsTrigger value="scenarios" className="gap-1.5" data-testid="tab-scenarios">
               <GitCompare className="h-4 w-4" />
@@ -350,6 +365,21 @@ export default function Home() {
               <span className="hidden sm:inline">Tutorial</span>
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="rpe" className="space-y-6 mt-0">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <RPEForm inputs={rpeInputs} onChange={setRpeInputs} />
+              <RPEResultsDisplay results={rpeResults} />
+            </div>
+            <div className="bg-muted p-4 rounded-lg">
+              <h3 className="font-semibold mb-2">About RPE (Revenue Per Employee)</h3>
+              <p className="text-sm text-muted-foreground">
+                Revenue per employee is a efficiency ratio used to determine how much revenue is generated per individual working at the company. 
+                Higher ratios indicate a more productive workforce and better operational efficiency. 
+                FTE (Full-Time Equivalent) calculations help normalize the impact of part-time staff and contractors.
+              </p>
+            </div>
+          </TabsContent>
 
           <TabsContent value="cac" className="space-y-6 mt-0">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
