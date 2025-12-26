@@ -48,11 +48,28 @@ function InputField({ label, tooltip, value, onChange, prefix, suffix, testId }:
         )}
         <Input
           id={testId}
-          type="number"
-          step="0.01"
-          min="0"
-          value={value === 0 ? "" : value}
-          onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
+          type="text"
+          inputMode="decimal"
+          value={value === 0 ? "0" : value}
+          onChange={(e) => {
+            const val = e.target.value;
+            if (val === "" || val === "0") {
+              onChange(0);
+            } else {
+              const parsed = parseFloat(val);
+              onChange(isNaN(parsed) ? 0 : parsed);
+            }
+          }}
+          onFocus={(e) => {
+            if (e.target.value === "0") {
+              e.target.value = "";
+            }
+          }}
+          onBlur={(e) => {
+            if (e.target.value === "") {
+              e.target.value = "0";
+            }
+          }}
           className={prefix ? "pl-7" : suffix ? "pr-12" : ""}
           data-testid={testId}
         />

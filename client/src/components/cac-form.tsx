@@ -47,10 +47,29 @@ export function CACForm({ inputs, onChange }: CACFormProps) {
                   </FormLabel>
                   <FormControl>
                     <Input
-                      type="number"
+                      type="text"
+                      inputMode="decimal"
                       {...field}
-                      value={field.value === 0 ? "" : field.value}
-                      onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                      value={field.value === 0 ? "0" : field.value}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === "" || val === "0") {
+                          field.onChange(0);
+                        } else {
+                          const parsed = parseFloat(val);
+                          field.onChange(isNaN(parsed) ? 0 : parsed);
+                        }
+                      }}
+                      onFocus={(e) => {
+                        if (e.target.value === "0") {
+                          e.target.value = "";
+                        }
+                      }}
+                      onBlur={(e) => {
+                        if (e.target.value === "") {
+                          e.target.value = "0";
+                        }
+                      }}
                       data-testid="input-marketing-costs"
                     />
                   </FormControl>
@@ -68,10 +87,29 @@ export function CACForm({ inputs, onChange }: CACFormProps) {
                   </FormLabel>
                   <FormControl>
                     <Input
-                      type="number"
+                      type="text"
+                      inputMode="decimal"
                       {...field}
-                      value={field.value === 0 ? "" : field.value}
-                      onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                      value={field.value === 0 ? "0" : field.value}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === "" || val === "0") {
+                          field.onChange(0);
+                        } else {
+                          const parsed = parseFloat(val);
+                          field.onChange(isNaN(parsed) ? 0 : parsed);
+                        }
+                      }}
+                      onFocus={(e) => {
+                        if (e.target.value === "0") {
+                          e.target.value = "";
+                        }
+                      }}
+                      onBlur={(e) => {
+                        if (e.target.value === "") {
+                          e.target.value = "0";
+                        }
+                      }}
                       data-testid="input-sales-commissions"
                     />
                   </FormControl>
@@ -89,10 +127,29 @@ export function CACForm({ inputs, onChange }: CACFormProps) {
                   </FormLabel>
                   <FormControl>
                     <Input
-                      type="number"
+                      type="text"
+                      inputMode="decimal"
                       {...field}
-                      value={field.value === 0 ? "" : field.value}
-                      onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                      value={field.value === 0 ? "0" : field.value}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === "" || val === "0") {
+                          field.onChange(0);
+                        } else {
+                          const parsed = parseFloat(val);
+                          field.onChange(isNaN(parsed) ? 0 : parsed);
+                        }
+                      }}
+                      onFocus={(e) => {
+                        if (e.target.value === "0") {
+                          e.target.value = "";
+                        }
+                      }}
+                      onBlur={(e) => {
+                        if (e.target.value === "") {
+                          e.target.value = "0";
+                        }
+                      }}
                       data-testid="input-software-costs"
                     />
                   </FormControl>
@@ -108,10 +165,29 @@ export function CACForm({ inputs, onChange }: CACFormProps) {
                   <FormLabel>Other Acquisition Costs ($)</FormLabel>
                   <FormControl>
                     <Input
-                      type="number"
+                      type="text"
+                      inputMode="decimal"
                       {...field}
-                      value={field.value === 0 ? "" : field.value}
-                      onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                      value={field.value === 0 ? "0" : field.value}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === "" || val === "0") {
+                          field.onChange(0);
+                        } else {
+                          const parsed = parseFloat(val);
+                          field.onChange(isNaN(parsed) ? 0 : parsed);
+                        }
+                      }}
+                      onFocus={(e) => {
+                        if (e.target.value === "0") {
+                          e.target.value = "";
+                        }
+                      }}
+                      onBlur={(e) => {
+                        if (e.target.value === "") {
+                          e.target.value = "0";
+                        }
+                      }}
                       data-testid="input-other-cac"
                     />
                   </FormControl>
@@ -127,10 +203,29 @@ export function CACForm({ inputs, onChange }: CACFormProps) {
                   <FormLabel>New Customers Acquired</FormLabel>
                   <FormControl>
                     <Input
-                      type="number"
+                      type="text"
+                      inputMode="decimal"
                       {...field}
-                      value={field.value === 0 ? "" : field.value}
-                      onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                      value={field.value === 0 ? "0" : field.value}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === "" || val === "0") {
+                          field.onChange(0);
+                        } else {
+                          const parsed = parseInt(val);
+                          field.onChange(isNaN(parsed) ? 0 : parsed);
+                        }
+                      }}
+                      onFocus={(e) => {
+                        if (e.target.value === "0") {
+                          e.target.value = "";
+                        }
+                      }}
+                      onBlur={(e) => {
+                        if (e.target.value === "") {
+                          e.target.value = "0";
+                        }
+                      }}
                       data-testid="input-customers-acquired"
                     />
                   </FormControl>

@@ -47,10 +47,29 @@ export function RPEForm({ inputs, onChange }: RPEFormProps) {
                   </FormLabel>
                   <FormControl>
                     <Input
-                      type="number"
+                      type="text"
+                      inputMode="decimal"
                       {...field}
-                      value={field.value === 0 ? "" : field.value}
-                      onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                      value={field.value === 0 ? "0" : field.value}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === "" || val === "0") {
+                          field.onChange(0);
+                        } else {
+                          const parsed = parseFloat(val);
+                          field.onChange(isNaN(parsed) ? 0 : parsed);
+                        }
+                      }}
+                      onFocus={(e) => {
+                        if (e.target.value === "0") {
+                          e.target.value = "";
+                        }
+                      }}
+                      onBlur={(e) => {
+                        if (e.target.value === "") {
+                          e.target.value = "0";
+                        }
+                      }}
                       data-testid="input-total-revenue"
                     />
                   </FormControl>
@@ -68,10 +87,29 @@ export function RPEForm({ inputs, onChange }: RPEFormProps) {
                   </FormLabel>
                   <FormControl>
                     <Input
-                      type="number"
+                      type="text"
+                      inputMode="decimal"
                       {...field}
-                      value={field.value === 0 ? "" : field.value}
-                      onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                      value={field.value === 0 ? "0" : field.value}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === "" || val === "0") {
+                          field.onChange(0);
+                        } else {
+                          const parsed = parseFloat(val);
+                          field.onChange(isNaN(parsed) ? 0 : parsed);
+                        }
+                      }}
+                      onFocus={(e) => {
+                        if (e.target.value === "0") {
+                          e.target.value = "";
+                        }
+                      }}
+                      onBlur={(e) => {
+                        if (e.target.value === "") {
+                          e.target.value = "0";
+                        }
+                      }}
                       data-testid="input-fte"
                     />
                   </FormControl>
@@ -87,10 +125,29 @@ export function RPEForm({ inputs, onChange }: RPEFormProps) {
                   <FormLabel>Part-Time Employees (0.5 FTE)</FormLabel>
                   <FormControl>
                     <Input
-                      type="number"
+                      type="text"
+                      inputMode="decimal"
                       {...field}
-                      value={field.value === 0 ? "" : field.value}
-                      onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                      value={field.value === 0 ? "0" : field.value}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === "" || val === "0") {
+                          field.onChange(0);
+                        } else {
+                          const parsed = parseFloat(val);
+                          field.onChange(isNaN(parsed) ? 0 : parsed);
+                        }
+                      }}
+                      onFocus={(e) => {
+                        if (e.target.value === "0") {
+                          e.target.value = "";
+                        }
+                      }}
+                      onBlur={(e) => {
+                        if (e.target.value === "") {
+                          e.target.value = "0";
+                        }
+                      }}
                       data-testid="input-pte"
                     />
                   </FormControl>
@@ -106,10 +163,29 @@ export function RPEForm({ inputs, onChange }: RPEFormProps) {
                   <FormLabel>Contractors / Freelancers</FormLabel>
                   <FormControl>
                     <Input
-                      type="number"
+                      type="text"
+                      inputMode="decimal"
                       {...field}
-                      value={field.value === 0 ? "" : field.value}
-                      onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                      value={field.value === 0 ? "0" : field.value}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === "" || val === "0") {
+                          field.onChange(0);
+                        } else {
+                          const parsed = parseFloat(val);
+                          field.onChange(isNaN(parsed) ? 0 : parsed);
+                        }
+                      }}
+                      onFocus={(e) => {
+                        if (e.target.value === "0") {
+                          e.target.value = "";
+                        }
+                      }}
+                      onBlur={(e) => {
+                        if (e.target.value === "") {
+                          e.target.value = "0";
+                        }
+                      }}
                       data-testid="input-contractors"
                     />
                   </FormControl>
