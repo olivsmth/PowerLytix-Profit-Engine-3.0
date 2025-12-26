@@ -49,6 +49,7 @@ export function CACForm({ inputs, onChange }: CACFormProps) {
                     <Input
                       type="number"
                       {...field}
+                      value={field.value || ""}
                       onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
                       data-testid="input-marketing-costs"
                     />
@@ -69,6 +70,7 @@ export function CACForm({ inputs, onChange }: CACFormProps) {
                     <Input
                       type="number"
                       {...field}
+                      value={field.value || ""}
                       onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
                       data-testid="input-sales-commissions"
                     />
@@ -89,6 +91,7 @@ export function CACForm({ inputs, onChange }: CACFormProps) {
                     <Input
                       type="number"
                       {...field}
+                      value={field.value || ""}
                       onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
                       data-testid="input-software-costs"
                     />
@@ -107,6 +110,7 @@ export function CACForm({ inputs, onChange }: CACFormProps) {
                     <Input
                       type="number"
                       {...field}
+                      value={field.value || ""}
                       onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
                       data-testid="input-other-cac"
                     />
@@ -125,6 +129,7 @@ export function CACForm({ inputs, onChange }: CACFormProps) {
                     <Input
                       type="number"
                       {...field}
+                      value={field.value || ""}
                       onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
                       data-testid="input-customers-acquired"
                     />
