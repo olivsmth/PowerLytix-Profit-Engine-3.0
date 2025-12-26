@@ -85,6 +85,14 @@ export interface Recommendation {
   icon: string;
 }
 
+export interface ScenarioComparison {
+  id: string;
+  name: string;
+  inputs: CVPInput;
+  results: CVPResults;
+  color: string;
+}
+
 export const cacInputSchema = z.object({
   marketingCosts: z.number().min(0, "Marketing costs cannot be negative"),
   salesCommissions: z.number().min(0, "Sales commissions cannot be negative"),

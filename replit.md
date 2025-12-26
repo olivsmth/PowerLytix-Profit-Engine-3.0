@@ -6,6 +6,7 @@ A professional CVP (Cost-Volume-Profit) calculator for small business owners to 
 
 PowerLytix Profit Engine helps small business owners understand their business profitability through:
 - **Real-time CVP calculations** - Contribution margin, break-even point, profit margin, safety margin
+- **CAC Calculator** - Customer Acquisition Cost analysis with marketing and sales breakdown
 - **Smart recommendations** - AI-powered actionable advice based on business metrics
 - **Scenario comparison** - Test up to 3 different strategies side by side
 - **Visual charts** - Break-even analysis and profit comparison charts
